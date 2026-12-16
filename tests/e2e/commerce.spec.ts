@@ -128,6 +128,35 @@ test.describe.serial("commerce, progress, booking, reviews", () => {
     await expect(coach.getByRole("row").filter({ hasText: member.name }).first()).toContainText("Refunded");
   });
 
+  test("coach dashboard shows a new sale live, without a reload (Neon Realtime)", async ({ browser }) => {
+    const coach = await browser.newPage();
+    await signIn(coach, COACH);
+    await expect(coach).toHaveURL(/\/trainer$/);
+    await expect(coach.getByTestId("live-status")).toHaveText(/live/i, { timeout: 20_000 });
+    const earnedCard = coach.getByText("Earned this month").locator("..");
+    const before = (await earnedCard.textContent()) ?? "";
+    let reloaded = false;
+    coach.on("framenavigated", (frame) => {
+      if (frame === coach.mainFrame()) reloaded = true;
+    });
+
+    // Another browser: the member buys one of Hamza's programs.
+    const buyer = await browser.newPage();
+    await signIn(buyer, member.email);
+    await buyer.goto("/programs/daal-roti-macros");
+    await buyer.getByRole("button", { name: "Buy program" }).click();
+    await buyer.getByRole("button", { name: /pay rs 2,800/i }).click();
+    await expect(buyer.getByText("You're in")).toBeVisible();
+
+    // The coach's page updates on its own: new top row, and the month total changes.
+    const feed = coach.getByTestId("live-feed");
+    await expect(feed.locator("li").first()).toContainText(member.name, { timeout: 20_000 });
+    await expect(feed.locator("li").first()).toContainText("bought Daal Roti Macros");
+    await expect(feed.locator("li").first()).toContainText("+Rs 2,520");
+    await expect(earnedCard).not.toHaveText(before);
+    expect(reloaded).toBe(false);
+  });
+
   test("coach updates availability and it persists", async ({ page }) => {
     await signIn(page, COACH);
     await page.goto("/trainer/availability");

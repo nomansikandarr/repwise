@@ -11,7 +11,8 @@ import { toSessionView, type SessionView } from "@/lib/sessions";
 
 const DAY = 86_400_000;
 
-function startOfMonth(now: Date) {
+/** First instant of the current month in Pakistan time. */
+export function startOfMonth(now: Date) {
   const { year, month } = zonedDate(now, DEFAULT_TIMEZONE);
   return zonedToUtc(year, month, 1, 0, DEFAULT_TIMEZONE);
 }

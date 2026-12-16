@@ -33,6 +33,7 @@ New sign-ups go through `/onboarding`: members start training immediately; coach
 ### What is real vs. demo data
 
 - **Real (Neon Postgres + Neon Auth):** accounts, roles, onboarding, coach approval, coach profile, public trainer/program pages, mock checkout (orders + enrollments), lesson progress, coach availability, live booking slots, booking + 24h cancellation with refund, reviews, member notifications, member and coach dashboards, earnings and clients.
+- **Live (Neon Realtime):** the coach dashboard's "Earned this month" card and "Live sales" feed update the moment a sale or refund happens, with no refresh (`src/lib/realtime.ts`, renewed via `/api/live/sales`).
 - **Payments are simulated** (`src/lib/payments`): orders, fees and refunds are recorded, no money moves.
 - **Still demo:** chat conversations and the video call screen (Stream, phases 5–6), video playback and uploads (ImageKit, phase 4), coach program editing.
 

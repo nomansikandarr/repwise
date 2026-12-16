@@ -29,7 +29,7 @@ export function PageTitle({ title, body, action }: { title: string; body?: strin
   );
 }
 
-export function StatCard({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: boolean }) {
+export function StatCard({ label, value, hint, accent }: { label: string; value: React.ReactNode; hint?: React.ReactNode; accent?: boolean }) {
   return (
     <div className={accent ? "rounded-lg bg-brand p-5 text-brand-foreground" : "rounded-lg border bg-card p-5"}>
       <p className={`eyebrow text-[11px] ${accent ? "opacity-80" : "text-muted-foreground"}`}>{label}</p>
