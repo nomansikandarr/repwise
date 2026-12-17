@@ -20,7 +20,7 @@ const NAV = [
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 min-[380px]:gap-4 min-[380px]:px-4 sm:px-6">
         <Logo />
         <nav className="mx-auto hidden items-center gap-8 lg:flex">
           {NAV.map((item) => (
@@ -34,7 +34,8 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 lg:ml-0">
-          <ThemeToggle />
+          {/* Below 380px the toggle lives in the menu so the header fits a 320px phone. */}
+          <ThemeToggle className="max-[379px]:hidden" />
           {/* The session read streams in; the rest of the header is in the static shell. */}
           <Suspense fallback={<Skeleton className="h-9 w-24 rounded-sm" />}>
             <HeaderAuth />
@@ -57,6 +58,10 @@ export function SiteHeader() {
                   </SheetClose>
                 ))}
               </nav>
+              <div className="mt-6 flex items-center justify-between min-[380px]:hidden">
+                <span className="eyebrow text-foreground/80">Theme</span>
+                <ThemeToggle />
+              </div>
             </SheetContent>
           </Sheet>
         </div>
@@ -73,7 +78,7 @@ async function HeaderAuth() {
         <Link href="/auth/sign-in" className="eyebrow hidden px-3 text-foreground/80 hover:text-foreground sm:block">
           Sign in
         </Link>
-        <CtaLink href="/auth/sign-up" className="h-9 gap-2 px-4">
+        <CtaLink href="/auth/sign-up" className="h-9 gap-2 px-3 min-[380px]:px-4 max-[379px]:[&>svg]:hidden">
           Join free
         </CtaLink>
       </>

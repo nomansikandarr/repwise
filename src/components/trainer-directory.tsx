@@ -45,7 +45,8 @@ export function TrainerDirectory({ trainers }: { trainers: Trainer[] }) {
             className="h-11 w-full rounded-sm border bg-background pr-4 pl-11 text-sm outline-none placeholder:text-muted-foreground focus:border-brand"
           />
         </label>
-        <div className="flex gap-3">
+        {/* Side by side from 380px; stacked on the smallest phones so the longest option still fits. */}
+        <div className="grid gap-3 min-[380px]:grid-cols-2 lg:flex">
           <select aria-label="Price" value={price} onChange={(e) => setPrice(Number(e.target.value))} className={cn(selectClass, "flex-1")}>
             {PRICE.map((p, i) => (
               <option key={p.label} value={i}>

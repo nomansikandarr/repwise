@@ -97,7 +97,7 @@ export default async function HomePage() {
         </div>
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-black to-transparent" />
         <div className="mx-auto flex min-h-[560px] max-w-7xl flex-col justify-center px-4 py-20 sm:px-6 lg:min-h-[640px]">
-          <h1 className="display text-5xl sm:text-7xl lg:text-8xl">
+          <h1 className="display text-[clamp(2.25rem,12vw,3rem)] sm:text-7xl lg:text-8xl">
             Train
             <br />
             stronger.
