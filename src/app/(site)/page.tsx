@@ -15,7 +15,8 @@ import {
   Trophy,
   Video,
 } from "lucide-react";
-import Image from "next/image";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import Link from "next/link";
 import { CtaLink, SectionHeading, Stars } from "@/components/bits";
 import { ProgramCard, TrainerCard } from "@/components/cards";
@@ -85,7 +86,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-black text-white">
         <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-[58%]">
-          <Image
+          <MediaImage
             src="/images/hero.jpg"
             alt="A man training on a cable machine"
             fill
@@ -149,7 +150,7 @@ export default async function HomePage() {
       <section className="mx-auto grid max-w-7xl gap-4 px-4 sm:px-6 md:grid-cols-3">
         {COLLECTIONS.map((c) => (
           <Link key={c.title} href="/trainers" className="group relative block aspect-[4/5] overflow-hidden rounded-lg sm:aspect-[16/9] md:aspect-[4/5]">
-            <Image
+            <MediaImage
               src={c.img}
               alt=""
               fill
@@ -205,7 +206,7 @@ export default async function HomePage() {
       {/* Banner */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="relative isolate overflow-hidden rounded-lg bg-black text-white">
-          <Image
+          <MediaImage
             src="/images/pushup.jpg"
             alt=""
             fill
@@ -286,7 +287,7 @@ export default async function HomePage() {
                 <Stars value={r.rating} className="[&_svg]:fill-neutral-900 [&_svg]:text-neutral-900" />
                 <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-neutral-700">“{r.body}”</blockquote>
                 <figcaption className="mt-5 flex items-center gap-3">
-                  <Image src={r.avatar} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
+                  <MediaImage src={r.avatar} transformation={TRANSFORMS.avatar} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
                   <span className="text-sm">
                     <span className="block font-semibold">{r.name}</span>
                     <span className="text-neutral-500">{r.city}</span>
@@ -333,7 +334,7 @@ export default async function HomePage() {
             </CtaLink>
           </div>
           <div className="relative min-h-56">
-            <Image src="/images/dumbbell.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover object-[50%_25%]" />
+            <MediaImage src="/images/dumbbell.jpg" alt="" fill sizes="(max-width: 768px) 100vw, 40vw" className="object-cover object-[50%_25%]" />
           </div>
         </div>
       </section>

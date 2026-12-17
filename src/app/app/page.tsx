@@ -1,7 +1,7 @@
 import { ArrowRight, Flame, Play } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { MediaImage } from "@/components/media-image";
 import { CtaLink } from "@/components/bits";
 import { TrainerCard } from "@/components/cards";
 import { PageTitle, Panel, StatCard } from "@/components/dashboard-shell";
@@ -36,7 +36,7 @@ export default async function ClientDashboard() {
           href={`/app/programs/${current.slug}/lessons/${current.next}`}
           className="group relative mb-6 block overflow-hidden rounded-lg bg-black text-white"
         >
-          <Image src={current.cover} alt="" fill sizes="100vw" className="object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" style={{ objectPosition: current.focus }} />
+          <MediaImage src={current.cover} alt="" fill sizes="100vw" className="object-cover opacity-55 transition-transform duration-500 group-hover:scale-105" style={{ objectPosition: current.focus }} />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/60 to-transparent" />
           <div className="relative flex flex-wrap items-end justify-between gap-6 p-6 sm:p-8">
             <div>
@@ -113,7 +113,7 @@ export default async function ClientDashboard() {
                 return (
                   <li key={p.slug}>
                     <Link href={`/app/programs/${p.slug}/lessons/${p.next}`} className="flex items-center gap-4 p-4 hover:bg-accent/50 sm:px-5">
-                      <Image src={p.cover} alt="" width={64} height={48} className="h-12 w-16 rounded-sm object-cover" style={{ objectPosition: p.focus }} />
+                      <MediaImage src={p.cover} alt="" width={64} height={48} className="h-12 w-16 rounded-sm object-cover" style={{ objectPosition: p.focus }} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-medium">{p.title}</p>
                         <p className="text-xs text-muted-foreground">by {p.trainerName}</p>

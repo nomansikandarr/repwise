@@ -1,11 +1,12 @@
 import { BarChart3, Check, Clock, Infinity as InfinityIcon, Lock, PlayCircle, Users } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { MediaImage } from "@/components/media-image";
 import { Rating, Tag } from "@/components/bits";
 import { BuyProgramButton } from "@/components/buy-program";
+import { LessonPlayer } from "@/components/lesson-player";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/dal";
 import { myLibrary } from "@/lib/member";
@@ -33,7 +34,7 @@ export default async function ProgramPage({ params }: Props) {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-black text-white">
-        <Image src={program.cover} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-65" style={{ objectPosition: program.focus }} />
+        <MediaImage src={program.cover} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-65" style={{ objectPosition: program.focus }} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/75 to-black/30" />
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-20">
           <div className="mb-5 flex flex-wrap gap-2">
@@ -95,10 +96,7 @@ export default async function ProgramPage({ params }: Props) {
                     <p className="text-xs text-muted-foreground">{lesson.minutes} min</p>
                   </div>
                   {lesson.preview ? (
-                    <Link
-                      href={`/app/programs/${program.id}/lessons/${lesson.id}`}
-                      className="eyebrow text-lime flex items-center gap-1.5 text-[11px] hover:underline"
-                    >
+                    <Link href="#preview" className="eyebrow text-lime flex items-center gap-1.5 text-[11px] hover:underline">
                       <PlayCircle className="size-4" /> Free preview
                     </Link>
                   ) : (
@@ -112,7 +110,7 @@ export default async function ProgramPage({ params }: Props) {
           <section>
             <h2 className="display mb-4 text-2xl">Your coach</h2>
             <Link href={`/trainers/${trainer.slug}`} className="group flex items-center gap-5 rounded-lg border bg-card p-5 transition-colors hover:border-brand/50">
-              <Image src={trainer.photo} alt="" width={88} height={88} className="size-22 rounded-md object-cover" style={{ objectPosition: trainer.focus }} />
+              <MediaImage src={trainer.photo} alt="" width={88} height={88} className="size-22 rounded-md object-cover" style={{ objectPosition: trainer.focus }} />
               <div className="min-w-0">
                 <p className="display text-lg">{trainer.name}</p>
                 <p className="text-sm text-muted-foreground">{trainer.headline}</p>
@@ -127,15 +125,10 @@ export default async function ProgramPage({ params }: Props) {
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="overflow-hidden rounded-lg border bg-card">
-            <Link href={`/app/programs/${program.id}/lessons/${first.id}`} className="group relative block aspect-video">
-              <Image src={program.cover} alt="" fill sizes="380px" className="object-cover" style={{ objectPosition: program.focus }} />
-              <span className="absolute inset-0 grid place-items-center bg-black/40 text-white transition-colors group-hover:bg-black/25">
-                <span className="flex flex-col items-center gap-2">
-                  <PlayCircle className="size-14" strokeWidth={1.25} />
-                  <span className="eyebrow text-[11px]">Watch free preview</span>
-                </span>
-              </span>
-            </Link>
+            {/* Lesson 1 is a free preview: anyone can play it here, signed in or not. */}
+            <div id="preview" className="scroll-mt-24">
+              <LessonPlayer lessonId={first.uuid!} videoPath={first.videoPath} poster={program.cover} />
+            </div>
             <div className="p-5">
               <p className="display text-3xl">{formatPrice(program.price)}</p>
               <p className="mt-1 text-sm text-muted-foreground">One-time payment. No subscription.</p>

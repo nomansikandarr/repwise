@@ -27,5 +27,5 @@ async function Onboarding() {
   const user = await requireUser();
   // Members who already finished can still apply to coach from "Become a coach".
   if (user.profile.onboarded && user.profile.role !== "client") redirect("/dashboard");
-  return <OnboardingFlow name={user.profile.displayName} startAsCoach={user.profile.onboarded} />;
+  return <OnboardingFlow userId={user.id} name={user.profile.displayName} photo={user.profile.avatarUrl} startAsCoach={user.profile.onboarded} />;
 }

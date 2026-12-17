@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { MediaImage } from "@/components/media-image";
 import { Logo } from "@/components/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </div>
       <aside className="relative hidden overflow-hidden bg-black text-white lg:block">
-        <Image src="/images/run.jpg" alt="" fill priority sizes="50vw" className="object-cover object-[50%_60%] opacity-80" />
+        <MediaImage src="/images/run.jpg" alt="" fill priority sizes="50vw" className="object-cover object-[50%_60%] opacity-80" />
         <div className="photo-shade absolute inset-0" />
         <div className="relative flex h-full flex-col justify-end p-12">
           <p className="display max-w-md text-4xl">

@@ -114,8 +114,10 @@ async function loadPrograms(where: ReturnType<typeof eq> | undefined): Promise<P
   if (!rows.length) return [];
   const lessonRows = await db
     .select({
+      id: lessons.id,
       programId: lessons.programId,
       position: lessons.position,
+      videoPath: lessons.videoPath,
       title: lessons.title,
       durationSec: lessons.durationSec,
       isPreview: lessons.isPreview,
@@ -132,6 +134,8 @@ async function loadPrograms(where: ReturnType<typeof eq> | undefined): Promise<P
       title: l.title,
       minutes: Math.max(1, Math.round((l.durationSec ?? 0) / 60)),
       preview: l.isPreview,
+      uuid: l.id,
+      videoPath: l.videoPath,
     });
     byProgram.set(l.programId, list);
   }

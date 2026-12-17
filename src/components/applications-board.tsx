@@ -1,9 +1,9 @@
 "use client";
 
 import { Check, Loader2, MapPin, X } from "lucide-react";
-import Image from "next/image";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { MediaImage } from "@/components/media-image";
 import { decideApplication } from "@/app/admin/applications/actions";
 import { Tag } from "@/components/bits";
 import { StatusPill } from "@/components/dashboard-ui";
@@ -75,7 +75,7 @@ export function ApplicationsBoard({ initial }: { initial: Application[] }) {
           {visible.map((a) => (
             <li key={a.id} className="rounded-lg border bg-card p-5" data-testid="application">
               <div className="flex items-start gap-4">
-                <Image src={a.avatar} alt="" width={64} height={64} className="size-16 rounded-md object-cover" />
+                <MediaImage src={a.avatar} alt="" width={64} height={64} className="size-16 rounded-md object-cover" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="display text-lg">{a.name}</h2>

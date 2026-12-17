@@ -41,7 +41,8 @@ New sign-ups go through `/onboarding`: members start training immediately; coach
 - **Video (Stream Video):** each booking has its own private call, created on the server with only the coach and the member as members. The call type `repwise_session` lets only call members join. The room opens 10 minutes before the start and closes at the end. It has a lobby with camera and mic preview and device settings, and the browser asks for camera and mic only after **Set up camera & mic** is clicked (`src/app/call/[bookingId]`).
 - **Stream tokens** are minted on the server at `/api/stream/token`, after the Neon Auth session check, and last 4 hours. Only an id, a display name and an avatar are sent to Stream.
 - **Payments are simulated** (`src/lib/payments`): orders, fees and refunds are recorded, no money moves.
-- **Still demo:** video playback and uploads (ImageKit, phase 4), coach program editing.
+- **Images and video (ImageKit):** every image is served by ImageKit with automatic WebP/AVIF, compression and a responsive srcset. The database stores only file paths; each use picks its size in the URL (chat avatar `w-80,h-80,fo-face,r-max`, trainer card `w-400,h-500`, profile header `w-600,h-750`). Google sign-up photos render as-is. Coaches upload their photo (onboarding and profile), program covers and lesson videos straight from the browser (`src/components/uploader.tsx`). Lesson videos are private files, played in the ImageKit Video Player with HLS, auto-generated subtitles and chapters, and seek-bar thumbnails. Lesson 1 is a free preview for anyone; other lessons play only for the owning coach and buyers. Every video URL is signed on the server for 1 hour after that check (`signLessonUrl` in `src/actions/media.ts`).
+- **Still demo:** creating programs and editing program details or lesson titles.
 
 ### Tests
 
@@ -70,7 +71,7 @@ To verify, sign in and open `/api/debug/sentry`. A test error appears in Sentry.
 3. Add every variable from `.env.local` under **Settings → Environment Variables**, with `NEXT_PUBLIC_APP_URL` set to the Vercel URL.
 4. Add the Vercel URL to Neon Auth's trusted domains: `neon neon-auth domain add https://your-app.vercel.app` (localhost is already allowed).
 
-Stream keys are needed for chat and video. ImageKit keys are needed from phase 4 onward.
+Stream keys are needed for chat and video. ImageKit needs `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT`, `IMAGEKIT_PUBLIC_KEY` and `IMAGEKIT_PRIVATE_KEY` (Dashboard → Developer options). On a new ImageKit account, run `pnpm imagekit:upload-images` once: it uploads `public/images/**` to the same paths, so the seed data's image paths work. It skips files that are already there.
 
 ## Scripts
 

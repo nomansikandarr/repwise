@@ -1,7 +1,7 @@
 import { Pencil, Plus, Users } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { MediaImage } from "@/components/media-image";
 import { PageTitle, StatusPill } from "@/components/dashboard-shell";
 import { netByProgram } from "@/lib/coach";
 import { getMyTrainerProfile, requireUser } from "@/lib/dal";
@@ -29,7 +29,7 @@ export default async function TrainerProgramsPage() {
         {mine.map((p) => (
           <article key={p.id} className="overflow-hidden rounded-lg border bg-card">
             <div className="relative aspect-video">
-              <Image src={p.cover} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" style={{ objectPosition: p.focus }} />
+              <MediaImage src={p.cover} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" style={{ objectPosition: p.focus }} />
               <span className="absolute top-3 left-3">
                 <StatusPill status="Published" />
               </span>

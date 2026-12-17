@@ -1,8 +1,9 @@
 "use client";
 
 import type { SealedLiveQuery } from "@neon/realtime/client";
-import Image from "next/image";
 import { createContext, use } from "react";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { RealtimeRoot, useLive } from "@/components/realtime";
 import { formatShortDate, formatTime } from "@/lib/format";
 import type { SaleRow } from "@/lib/realtime";
@@ -83,7 +84,7 @@ export function LiveFeed() {
               i === 0 && "animate-in fade-in slide-in-from-top-2 bg-brand/5 duration-700",
             )}
           >
-            <Image src={sale.clientAvatar ?? PLACEHOLDER} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
+            <MediaImage src={sale.clientAvatar ?? PLACEHOLDER} transformation={TRANSFORMS.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
             <div className="min-w-0 flex-1 text-sm">
               <p className="truncate">
                 <span className="font-semibold">{sale.clientName}</span>{" "}

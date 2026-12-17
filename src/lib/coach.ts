@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { bookings, orders, profiles, programs } from "@/db/schema";
+import { bookings, lessons, orders, profiles, programs } from "@/db/schema";
 import { DEFAULT_TIMEZONE, zonedDate, zonedToUtc } from "@/lib/booking/slots";
 import { formatMonthYear, formatRecent, formatShortDate } from "@/lib/format";
 import { PLACEHOLDER_PHOTO } from "@/lib/queries";
@@ -203,4 +203,32 @@ export async function netByProgram(trainerId: string): Promise<Map<string, numbe
     .where(and(eq(orders.trainerId, trainerId), eq(orders.status, "paid"), eq(orders.type, "program")))
     .groupBy(programs.slug);
   return new Map(rows.map((r) => [r.slug, r.net]));
+}
+
+/** One of the coach's own programs, with its lessons, for the editor. Null if it isn't theirs. */
+export async function getOwnProgram(trainerId: string, slug: string) {
+  const [program] = await db
+    .select({
+      id: programs.id,
+      slug: programs.slug,
+      title: programs.title,
+      tagline: programs.tagline,
+      description: programs.description,
+      level: programs.level,
+      weeks: programs.weeks,
+      price: programs.price,
+      cover: programs.coverUrl,
+      focus: programs.coverFocus,
+      published: programs.published,
+    })
+    .from(programs)
+    .where(and(eq(programs.slug, slug), eq(programs.trainerId, trainerId)))
+    .limit(1);
+  if (!program) return null;
+  const lessonRows = await db
+    .select({ id: lessons.id, position: lessons.position, title: lessons.title, durationSec: lessons.durationSec, videoPath: lessons.videoPath })
+    .from(lessons)
+    .where(eq(lessons.programId, program.id))
+    .orderBy(asc(lessons.position));
+  return { ...program, lessons: lessonRows };
 }

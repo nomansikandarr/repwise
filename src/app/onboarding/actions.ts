@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { profiles, trainerProfiles } from "@/db/schema";
+import { isPathIn } from "@/lib/access";
 import { requireUser } from "@/lib/dal";
 import { SPECIALTIES } from "@/lib/mock";
 
@@ -32,6 +33,7 @@ const applicationSchema = z.object({
     .max(4, "Pick up to 4 specialties"),
   price: z.coerce.number().int().min(500, "Minimum Rs 500").max(100_000),
   minutes: z.coerce.number().int().refine((m) => [30, 45, 60, 90].includes(m), "Choose 30, 45, 60 or 90"),
+  avatarPath: z.string().max(300),
 });
 
 const slugify = (s: string) =>
@@ -50,6 +52,7 @@ export async function applyAsCoach(_prev: ActionState, form: FormData): Promise<
     specialties: form.getAll("specialties"),
     price: form.get("price"),
     minutes: form.get("minutes"),
+    avatarPath: form.get("avatarPath") ?? "",
   });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -57,6 +60,11 @@ export async function applyAsCoach(_prev: ActionState, form: FormData): Promise<
     return { error: "Please fix the highlighted fields.", fieldErrors };
   }
   const v = parsed.data;
+  // An uploaded photo must be in this user's own avatar folder; without one, keep the Google photo.
+  if (v.avatarPath && !isPathIn(v.avatarPath, `/avatars/${user.id}`)) {
+    return { error: "Please upload your photo again.", fieldErrors: { avatarPath: "Upload failed. Try again." } };
+  }
+  const photo = v.avatarPath || user.profile.avatarUrl;
 
   const existing = await db
     .select({ status: trainerProfiles.status })
@@ -76,7 +84,7 @@ export async function applyAsCoach(_prev: ActionState, form: FormData): Promise<
   await db.transaction(async (tx) => {
     await tx
       .update(profiles)
-      .set({ role: "trainer", onboarded: true, city: v.city })
+      .set({ role: "trainer", onboarded: true, city: v.city, avatarUrl: photo })
       .where(eq(profiles.userId, user.id));
     await tx.insert(trainerProfiles).values({
       userId: user.id,
@@ -88,7 +96,7 @@ export async function applyAsCoach(_prev: ActionState, form: FormData): Promise<
       yearsExperience: v.years,
       sessionPrice: v.price,
       sessionMinutes: v.minutes,
-      photoUrl: user.profile.avatarUrl,
+      photoUrl: photo,
       status: "pending",
     });
   });

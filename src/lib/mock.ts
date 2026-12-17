@@ -181,7 +181,15 @@ export const trainers: Trainer[] = [
   },
 ];
 
-export type Lesson = { id: string; title: string; minutes: number; preview?: boolean };
+export type Lesson = {
+  id: string;
+  title: string;
+  minutes: number;
+  preview?: boolean;
+  /** Database id and private ImageKit file path, filled in by DB queries. */
+  uuid?: string;
+  videoPath?: string | null;
+};
 
 export type Program = {
   id: string;

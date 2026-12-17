@@ -4,6 +4,7 @@ import { LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { avatarUrl } from "@/lib/media";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -44,7 +45,7 @@ export function UserMenu({ name, email, image, role, showName }: Props) {
         className="flex items-center gap-2.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Avatar className="size-8 ring-1 ring-border">
-          {image && <AvatarImage src={image} alt="" className="object-cover" />}
+          {image && <AvatarImage src={avatarUrl(image)} alt="" className="object-cover" />}
           <AvatarFallback className="bg-brand/15 text-xs font-medium text-lime">{initials(name)}</AvatarFallback>
         </Avatar>
         {showName && (

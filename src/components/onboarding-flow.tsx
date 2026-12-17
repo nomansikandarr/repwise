@@ -3,17 +3,31 @@
 import { ArrowRight, Dumbbell, Loader2, UserRound } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { Field, GhostButton, PrimaryButton, SelectInput, TextArea, TextInput } from "@/components/form";
+import { MediaImage } from "@/components/media-image";
+import { IMAGE_TYPES, MB, Uploader } from "@/components/uploader";
 import { applyAsCoach, finishAsMember } from "@/app/onboarding/actions";
+import { TRANSFORMS } from "@/lib/media";
 import { SPECIALTIES } from "@/lib/mock";
 import { cn } from "@/lib/utils";
 
 const GOALS = ["Build strength", "Lose fat", "Cricket fitness", "Run further", "Train at home", "Move without pain"];
 
-export function OnboardingFlow({ name, startAsCoach }: { name: string; startAsCoach?: boolean }) {
+export function OnboardingFlow({
+  userId,
+  name,
+  photo: initialPhoto,
+  startAsCoach,
+}: {
+  userId: string;
+  name: string;
+  photo: string | null;
+  startAsCoach?: boolean;
+}) {
   const [step, setStep] = useState<"role" | "apply">(startAsCoach ? "apply" : "role");
   const [role, setRole] = useState<"client" | "trainer">(startAsCoach ? "trainer" : "client");
   const [goals, setGoals] = useState<string[]>(["Build strength"]);
   const [picked, setPicked] = useState<string[]>(["Strength"]);
+  const [photo, setPhoto] = useState(initialPhoto);
   const [finishing, startFinishing] = useTransition();
   const [state, apply, applying] = useActionState(applyAsCoach, undefined);
 
@@ -31,6 +45,25 @@ export function OnboardingFlow({ name, startAsCoach }: { name: string; startAsCo
           <p className="mt-2 text-muted-foreground">Tell us about your coaching. This becomes your public profile once approved.</p>
         </div>
         {state?.error && <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">{state.error}</p>}
+        <Field label="Profile photo">
+          <div className="flex items-center gap-4">
+            {photo ? (
+              <MediaImage src={photo} transformation={TRANSFORMS.avatar} alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
+            ) : (
+              <span className="grid size-16 shrink-0 place-items-center rounded-full bg-muted text-xs text-muted-foreground">Photo</span>
+            )}
+            <Uploader
+              accept={IMAGE_TYPES}
+              maxBytes={5 * MB}
+              folder={`/avatars/${userId}`}
+              name="avatarPath"
+              onDone={(file) => setPhoto(file.path)}
+              label={photo ? "Change photo" : "Upload photo"}
+              hint="JPG, PNG or WebP, up to 5 MB. A clear photo of your face works best."
+            />
+          </div>
+          {err("avatarPath")}
+        </Field>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="City">
             <TextInput name="city" placeholder="Lahore" required />

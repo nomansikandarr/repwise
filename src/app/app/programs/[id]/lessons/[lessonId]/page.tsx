@@ -1,9 +1,11 @@
-import { CheckCircle2, ChevronLeft, ChevronRight, Lock, Maximize, MessageSquare, Pause, Play, Settings, Volume2 } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Lock, MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { messageCoach } from "@/actions/conversations";
+import { LessonPlayer } from "@/components/lesson-player";
 import { MarkCompleteButton } from "@/components/mark-complete";
 import { requireUser } from "@/lib/dal";
 import { programState } from "@/lib/member";
@@ -45,10 +47,9 @@ export default async function LessonPage({ params }: Props) {
           <ChevronLeft className="size-4" /> {program.title}
         </Link>
 
-        {/* Player (static mock: real video comes from ImageKit later) */}
-        <div className="relative aspect-video overflow-hidden rounded-lg bg-black text-white">
-          <Image src={program.cover} alt="" fill priority sizes="(max-width: 1280px) 100vw, 70vw" className={cn("object-cover", locked ? "opacity-25 blur-sm" : "opacity-80")} style={{ objectPosition: program.focus }} />
-          {locked ? (
+        {locked ? (
+          <div className="relative aspect-video overflow-hidden rounded-lg bg-black text-white">
+            <MediaImage src={program.cover} alt="" fill priority sizes="(max-width: 1280px) 100vw, 70vw" className="object-cover opacity-25 blur-sm" style={{ objectPosition: program.focus }} />
             <div className="absolute inset-0 grid place-items-center p-6 text-center">
               <div>
                 <Lock className="mx-auto size-10" strokeWidth={1.5} />
@@ -59,31 +60,12 @@ export default async function LessonPage({ params }: Props) {
                 </Link>
               </div>
             </div>
-          ) : (
-            <>
-              <button aria-label="Play" className="absolute inset-0 grid place-items-center">
-                <span className="grid size-20 place-items-center rounded-full bg-brand text-brand-foreground shadow-2xl transition-transform hover:scale-105">
-                  <Play className="ml-1 size-8 fill-current" />
-                </span>
-              </button>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-10">
-                <div className="h-1 overflow-hidden rounded-full bg-white/25">
-                  <div className="h-full w-[38%] bg-brand" />
-                </div>
-                <div className="mt-3 flex items-center gap-4 text-xs">
-                  <Pause className="size-4" />
-                  <Volume2 className="size-4" />
-                  <span className="tabular-nums">
-                    {Math.floor(lesson.minutes * 0.38)}:12 / {lesson.minutes}:00
-                  </span>
-                  <span className="ml-auto rounded-sm border border-white/40 px-1.5 py-0.5 text-[10px]">720p</span>
-                  <Settings className="size-4" />
-                  <Maximize className="size-4" />
-                </div>
-              </div>
-            </>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-lg">
+            <LessonPlayer key={lesson.uuid} lessonId={lesson.uuid!} videoPath={lesson.videoPath} poster={program.cover} />
+          </div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
           <div>
@@ -110,7 +92,7 @@ export default async function LessonPage({ params }: Props) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-lg border bg-card p-4">
-          <Image src={trainer.photo} alt="" width={48} height={48} className="size-12 rounded-full object-cover" style={{ objectPosition: trainer.focus }} />
+          <MediaImage src={trainer.photo} transformation={TRANSFORMS.avatar} alt="" width={48} height={48} className="size-12 rounded-full object-cover" style={{ objectPosition: trainer.focus }} />
           <div className="min-w-0 flex-1">
             <p className="font-medium">{trainer.name}</p>
             <p className="truncate text-sm text-muted-foreground">{trainer.headline}</p>

@@ -1,6 +1,7 @@
 import { Clock, Video } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { CancelSessionButton } from "@/components/cancel-session";
 import { StatusPill } from "@/components/dashboard-ui";
 import { PLACEHOLDER_PHOTO } from "@/lib/queries";
@@ -15,8 +16,9 @@ export function SessionRow({ session: s }: { session: SessionView }) {
         <p className="text-sm font-semibold">{s.time}</p>
         <p className="text-xs text-muted-foreground">{s.day}</p>
       </div>
-      <Image
+      <MediaImage
         src={s.counterpart.img ?? PLACEHOLDER_PHOTO}
+        transformation={TRANSFORMS.avatar}
         alt=""
         width={44}
         height={44}

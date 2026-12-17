@@ -1,6 +1,7 @@
 import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { messageClient } from "@/actions/conversations";
 import { PageTitle, Panel, StatCard } from "@/components/dashboard-shell";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -40,7 +41,7 @@ export default async function ClientsPage() {
               <TableRow key={c.clientId}>
                 <TableCell className="pl-5">
                   <div className="flex items-center gap-3">
-                    <Image src={c.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
+                    <MediaImage src={c.avatar} transformation={TRANSFORMS.avatar} alt="" width={36} height={36} className="size-9 rounded-full object-cover" />
                     <div>
                       <p className="font-medium">{c.name}</p>
                       <p className="text-xs text-muted-foreground">{c.city}</p>

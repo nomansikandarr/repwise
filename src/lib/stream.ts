@@ -4,6 +4,7 @@ import { StreamClient } from "@stream-io/node-sdk";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { profiles } from "@/db/schema";
+import { avatarUrl } from "@/lib/media";
 
 /**
  * Server-side Stream access (@stream-io/node-sdk). The API secret lives only
@@ -37,20 +38,13 @@ export function getStream(): StreamClient {
 
 export type StreamUser = { id: string; name: string; image?: string };
 
-/** Stream loads avatars from browsers, so relative paths become absolute app URLs. */
-function absoluteImage(src: string | null | undefined): string | undefined {
-  if (!src) return undefined;
-  if (/^https?:\/\//.test(src)) return src;
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  return new URL(src, base).toString();
-}
-
 /**
  * Only what the chat and the call need: an id, a display name and a picture.
- * No email, city or anything else personal is sent to Stream.
+ * No email, city or anything else personal is sent to Stream. The picture is
+ * the round 80px ImageKit avatar (Stream needs an absolute URL).
  */
 export function toStreamUser(p: { userId: string; displayName: string; avatarUrl: string | null }): StreamUser {
-  return { id: p.userId, name: p.displayName, image: absoluteImage(p.avatarUrl) };
+  return { id: p.userId, name: p.displayName, image: avatarUrl(p.avatarUrl) };
 }
 
 /** Upsert users from our own profiles (never from request input). */

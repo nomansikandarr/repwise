@@ -1,8 +1,9 @@
 import { BadgeCheck, Languages, MapPin, MessageSquare, Users } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { messageCoach } from "@/actions/conversations";
 import { Rating, SectionHeading, Stars, Tag } from "@/components/bits";
 import { BookingSection } from "@/components/booking-section";
@@ -32,7 +33,7 @@ export default async function TrainerPage({ params }: Props) {
       {/* Header */}
       <section className="relative isolate overflow-hidden bg-black text-white">
         <div className="absolute inset-y-0 right-0 -z-10 w-full lg:w-1/2">
-          <Image src={trainer.photo} alt={trainer.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" style={{ objectPosition: trainer.focus }} />
+          <MediaImage src={trainer.photo} transformation={TRANSFORMS.trainerHero} alt={trainer.name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" style={{ objectPosition: trainer.focus }} />
           <div className="absolute inset-0 bg-gradient-to-r from-black via-black/70 to-black/20 lg:via-black/30 lg:to-transparent" />
           <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black to-transparent" />
         </div>
@@ -133,7 +134,7 @@ export default async function TrainerPage({ params }: Props) {
               {reviews.slice(0, 4).map((r) => (
                 <li key={r.name} className="rounded-lg border bg-card p-5">
                   <div className="flex items-center gap-3">
-                    <Image src={r.avatar} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
+                    <MediaImage src={r.avatar} transformation={TRANSFORMS.avatar} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
                     <div className="text-sm">
                       <p className="font-semibold">{r.name}</p>
                       <p className="text-muted-foreground">

@@ -1,10 +1,13 @@
-import { BadgeCheck, Camera, Eye } from "lucide-react";
+import { BadgeCheck, Eye } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CoachProfileForm } from "@/components/coach-profile-form";
 import { PageTitle, Panel } from "@/components/dashboard-shell";
+import { MediaImage } from "@/components/media-image";
+import { IMAGE_TYPES, MB, Uploader } from "@/components/uploader";
+import { saveCoachPhoto } from "@/actions/media";
+import { TRANSFORMS } from "@/lib/media";
 import { getMyTrainerProfile, requireUser } from "@/lib/dal";
 import { PLACEHOLDER_PHOTO } from "@/lib/queries";
 
@@ -44,18 +47,25 @@ export default async function TrainerProfilePage() {
           <Panel title="Profile photo">
             <div className="p-5">
               <div className="relative aspect-[4/5] overflow-hidden rounded-md">
-                <Image
+                <MediaImage
                   src={coach.photoUrl ?? PLACEHOLDER_PHOTO}
+                  transformation={TRANSFORMS.trainerCard}
                   alt=""
                   fill
                   sizes="340px"
                   className="object-cover"
                   style={{ objectPosition: coach.photoFocus ?? undefined }}
                 />
-                <span className="eyebrow absolute right-3 bottom-3 inline-flex h-9 items-center gap-2 rounded-sm bg-black/70 px-3 text-[11px] text-white backdrop-blur">
-                  <Camera className="size-4" /> Uploads in phase 4
-                </span>
               </div>
+              <Uploader
+                className="mt-4"
+                accept={IMAGE_TYPES}
+                maxBytes={5 * MB}
+                folder={`/avatars/${user.id}`}
+                onSave={saveCoachPhoto}
+                label="Replace photo"
+                hint="JPG, PNG or WebP, up to 5 MB. Shown on your card, profile and in chat."
+              />
             </div>
           </Panel>
           <Panel title="Verification">

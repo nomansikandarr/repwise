@@ -1,6 +1,7 @@
 import { ArrowRight, Clock, MapPin, PlayCircle, Users } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+import { MediaImage } from "@/components/media-image";
+import { TRANSFORMS } from "@/lib/media";
 import { Rating } from "@/components/bits";
 import { getTrainer, type Program, type Trainer } from "@/lib/mock";
 import { cn, formatPrice } from "@/lib/utils";
@@ -11,8 +12,9 @@ export function TrainerCard({ trainer, className }: { trainer: Trainer; classNam
       href={`/trainers/${trainer.slug}`}
       className={cn("group relative block aspect-[4/5] overflow-hidden rounded-lg bg-card", className)}
     >
-      <Image
+      <MediaImage
         src={trainer.photo}
+        transformation={TRANSFORMS.trainerCard}
         alt={trainer.name}
         fill
         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
@@ -56,7 +58,7 @@ export function ProgramCard({ program, className }: { program: Program; classNam
       className={cn("group flex flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-brand/50", className)}
     >
       <div className="relative aspect-[16/10] overflow-hidden">
-        <Image
+        <MediaImage
           src={program.cover}
           alt=""
           fill

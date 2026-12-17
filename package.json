@@ -13,10 +13,13 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
     "stream:setup": "tsx scripts/setup-stream.ts",
+    "imagekit:upload-images": "tsx scripts/upload-images.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@imagekit/next": "2.1.6",
+    "@imagekit/video-player": "1.0.0-beta.9",
     "@neon/auth": "^0.8.2",
     "@neon/config": "^1.14.0",
     "@neon/env": "^2.1.3",

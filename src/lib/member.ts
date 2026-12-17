@@ -70,6 +70,16 @@ export async function myLibrary(userId: string): Promise<LibraryItem[]> {
   });
 }
 
+/** Has this client bought the program (by program id)? */
+export async function ownsProgram(userId: string, programId: string) {
+  const [row] = await db
+    .select({ programId: enrollments.programId })
+    .from(enrollments)
+    .where(and(eq(enrollments.clientId, userId), eq(enrollments.programId, programId)))
+    .limit(1);
+  return !!row;
+}
+
 /** Ownership + completed lesson positions for one program. */
 export async function programState(userId: string, slug: string) {
   const [program] = await db.select({ id: programs.id }).from(programs).where(eq(programs.slug, slug)).limit(1);

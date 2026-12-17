@@ -1,7 +1,7 @@
 import { CheckCircle2, Play } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { MediaImage } from "@/components/media-image";
 import { CtaLink } from "@/components/bits";
 import { PageTitle } from "@/components/dashboard-shell";
 import { requireUser } from "@/lib/dal";
@@ -44,7 +44,7 @@ export default async function MyProgramsPage() {
                 data-testid="library-item"
               >
                 <div className="relative aspect-video">
-                  <Image src={p.cover} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" style={{ objectPosition: p.focus }} />
+                  <MediaImage src={p.cover} alt="" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" style={{ objectPosition: p.focus }} />
                   <span className="absolute inset-0 grid place-items-center bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">
                     <span className="grid size-14 place-items-center rounded-full bg-brand text-brand-foreground">
                       <Play className="size-6 fill-current" />
