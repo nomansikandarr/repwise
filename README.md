@@ -52,10 +52,16 @@ pnpm db:seed                        # reset demo data afterwards
 ```
 ### Sentry
 
-1. Create a free account → new **Next.js** project.
-2. Copy the DSN → `NEXT_PUBLIC_SENTRY_DSN`.
-3. For readable stack traces in production, set `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (Settings → Auth Tokens) in Vercel.
-4. To verify, sign in and open `/api/debug/sentry`. A test error appears in Sentry.
+The Sentry project is `nomweb/repwise`. `.env.local` holds `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN` (an org token used only to upload source maps at build time). Copy all four into Vercel.
+
+What's on:
+- **Errors** from the browser, Server Components, Route Handlers, Server Actions and the proxy, with readable stack traces (source maps upload during `next build` when `SENTRY_AUTH_TOKEN` is set).
+- **Tracing:** every request locally, 20% in production. Stream calls show up as their own spans ("Stream: open 1:1 conversation", "Stream: open session call").
+- **Logs:** structured logs at the key moments (purchases, bookings, cancellations, session calls, conversations), plus server `console.warn`/`console.error`.
+- **Session Replay:** every session locally, 10% in production, and every session that hits an error. Masking is off: text, typed input and images are recorded as users see them (password fields are always masked by Sentry).
+- Browser events go through `/monitoring` on our own domain, so ad blockers don't drop them.
+
+To verify, sign in and open `/api/debug/sentry`. A test error appears in Sentry.
 
 ### Deploy to Vercel
 

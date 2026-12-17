@@ -26,8 +26,11 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   widenClientFileUpload: true,
-  // Proxy browser → Sentry requests through our domain so ad-blockers don't drop them.
-  tunnelRoute: "/monitoring",
-  // Source maps are uploaded only when SENTRY_AUTH_TOKEN is set (e.g. on Vercel).
-  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  // Browser → Sentry requests go through /monitoring on our own domain so ad-blockers
+  // don't drop them: `tunnel` in instrumentation-client.ts + serveTunnelIntegration on the server.
+  // Source maps are uploaded only when SENTRY_AUTH_TOKEN is set (locally and on Vercel).
+  sourcemaps: {
+    upload: !!process.env.SENTRY_AUTH_TOKEN,
+    injectDebugIds: !!process.env.SENTRY_AUTH_TOKEN,
+  },
 });

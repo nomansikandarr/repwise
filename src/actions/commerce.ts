@@ -2,6 +2,7 @@
 
 import { and, eq, gte, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { db } from "@/db";
 import { availabilityRules, bookings, enrollments, orders, profiles, programs, trainerProfiles } from "@/db/schema";
@@ -61,7 +62,10 @@ export async function buyProgram(input: { slug: string; idempotencyKey: string }
     idempotencyKey,
     description: program.title,
   });
-  if (!charge.ok) return { ok: false, error: charge.error };
+  if (!charge.ok) {
+    Sentry.logger.warn("Program payment declined", { programId: program.id, amount: program.price, reason: charge.error });
+    return { ok: false, error: charge.error };
+  }
 
   const { fee, net } = splitFee(program.price);
   await db.transaction(async (tx) => {
@@ -96,6 +100,7 @@ export async function buyProgram(input: { slug: string; idempotencyKey: string }
     await notify(tx, program.trainerId, "check", "New program sale", `${user.profile.displayName} bought ${program.title}.`, { slug: parsed.data.slug });
   });
 
+  Sentry.logger.info("Program purchased", { programId: program.id, amount: program.price, currency: "PKR" });
   invalidateCatalog(); // student count on public pages
   refreshDashboards();
   return { ok: true };
@@ -143,12 +148,16 @@ export async function bookSession(input: { slug: string; startsAt: string; idemp
     now,
   });
   if (!open.some((s) => s.getTime() === startsAt.getTime())) {
+    Sentry.logger.info("Booking slot no longer open", { coach: parsed.data.slug, startsAt: startsAt.toISOString() });
     return { ok: false, error: "That time is no longer available. Please pick another slot." };
   }
 
   const idempotencyKey = `${user.id}:${parsed.data.idempotencyKey}`;
   const charge = await payments.charge({ amount: coach.price, clientId: user.id, idempotencyKey, description: "1:1 session" });
-  if (!charge.ok) return { ok: false, error: charge.error };
+  if (!charge.ok) {
+    Sentry.logger.warn("Session payment declined", { coach: parsed.data.slug, amount: coach.price, reason: charge.error });
+    return { ok: false, error: charge.error };
+  }
 
   const { fee, net } = splitFee(coach.price);
   const endsAt = new Date(startsAt.getTime() + coach.minutes * 60_000);
@@ -176,11 +185,13 @@ export async function bookSession(input: { slug: string; startsAt: string; idemp
   } catch (err) {
     // The partial unique index on (trainer, start) for confirmed bookings.
     if ((err as { cause?: { code?: string }; code?: string }).code === "23505" || (err as { cause?: { code?: string } }).cause?.code === "23505") {
+      Sentry.logger.info("Booking lost a race for the slot", { coach: parsed.data.slug, startsAt: startsAt.toISOString() });
       return { ok: false, error: "Someone just booked that slot. Please pick another time." };
     }
     throw err;
   }
 
+  Sentry.logger.info("Session booked", { coach: parsed.data.slug, startsAt: startsAt.toISOString(), minutes: coach.minutes, amount: coach.price, currency: "PKR" });
   refreshDashboards();
   revalidatePath(`/trainers/${parsed.data.slug}`);
   return { ok: true };
@@ -226,6 +237,7 @@ export async function cancelBooking(bookingId: string): Promise<ActionResult> {
     }
   });
 
+  Sentry.logger.info("Session cancelled", { bookingId: booking.id, cancelledBy: byCoach ? "coach" : "member", refunded: order?.status === "paid" });
   refreshDashboards();
   return { ok: true };
 }

@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
@@ -26,6 +27,7 @@ export async function openSessionCall(bookingId: string): Promise<OpenCallResult
     return { ok: false, message: "This session isn't available." };
   }
   if (!canJoin(booking.startsAt, booking.endsAt, new Date())) {
+    Sentry.logger.info("Session room opened outside its window", { bookingId: booking.id });
     return { ok: false, message: "The room is closed. It opens 10 minutes before the start and closes at the end." };
   }
 
@@ -34,6 +36,7 @@ export async function openSessionCall(bookingId: string): Promise<OpenCallResult
     if (booking.streamCallId !== callId) {
       await db.update(bookings).set({ streamCallId: callId }).where(eq(bookings.id, booking.id));
     }
+    Sentry.logger.info("Session call opened", { bookingId: booking.id, role: booking.trainerId === user.id ? "coach" : "member" });
     return { ok: true, callType: CALL_TYPE, callId };
   } catch (error) {
     console.error("Could not prepare the Stream call", error);

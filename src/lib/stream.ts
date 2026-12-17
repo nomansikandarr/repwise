@@ -1,4 +1,5 @@
 import "server-only";
+import * as Sentry from "@sentry/nextjs";
 import { StreamClient } from "@stream-io/node-sdk";
 import { inArray } from "drizzle-orm";
 import { db } from "@/db";
@@ -72,16 +73,19 @@ export function createUserToken(userId: string): string {
  * Returns the channel id.
  */
 export async function ensureDirectChannel(createdById: string, otherUserId: string): Promise<string> {
-  await upsertStreamUsers([createdById, otherUserId]);
-  const channel = getStream().chat.channel("messaging");
-  await channel.getOrCreate({
-    data: {
-      created_by_id: createdById,
-      members: [{ user_id: createdById }, { user_id: otherUserId }],
-    },
+  // A named span, so slow Stream responses stand out in Sentry traces.
+  return Sentry.startSpan({ name: "Stream: open 1:1 conversation", op: "stream.chat" }, async () => {
+    await upsertStreamUsers([createdById, otherUserId]);
+    const channel = getStream().chat.channel("messaging");
+    await channel.getOrCreate({
+      data: {
+        created_by_id: createdById,
+        members: [{ user_id: createdById }, { user_id: otherUserId }],
+      },
+    });
+    if (!channel.id) throw new Error("Stream did not return a channel id");
+    return channel.id;
   });
-  if (!channel.id) throw new Error("Stream did not return a channel id");
-  return channel.id;
 }
 
 /**
@@ -89,13 +93,15 @@ export async function ensureDirectChannel(createdById: string, otherUserId: stri
  * (role call_member), created by the coach. Safe to call repeatedly.
  */
 export async function ensureBookingCall(booking: { id: string; trainerId: string; clientId: string }): Promise<string> {
-  await upsertStreamUsers([booking.trainerId, booking.clientId]);
-  const call = getStream().video.call(CALL_TYPE, booking.id);
-  await call.getOrCreate({
-    data: {
-      created_by_id: booking.trainerId,
-      members: [{ user_id: booking.trainerId }, { user_id: booking.clientId }],
-    },
+  return Sentry.startSpan({ name: "Stream: open session call", op: "stream.video" }, async () => {
+    await upsertStreamUsers([booking.trainerId, booking.clientId]);
+    const call = getStream().video.call(CALL_TYPE, booking.id);
+    await call.getOrCreate({
+      data: {
+        created_by_id: booking.trainerId,
+        members: [{ user_id: booking.trainerId }, { user_id: booking.clientId }],
+      },
+    });
+    return booking.id;
   });
-  return booking.id;
 }

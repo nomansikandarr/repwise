@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import { db } from "@/db";
 import { orders, trainerProfiles } from "@/db/schema";
@@ -28,6 +29,7 @@ export async function messageCoach(form: FormData): Promise<void> {
   if (!coach || coach.userId === user.id) redirect("/trainers");
 
   const channelId = await ensureDirectChannel(user.id, coach.userId);
+  Sentry.logger.info("Conversation opened", { startedBy: "member", coach: slug });
   redirect(`/app/messages?c=${encodeURIComponent(channelId)}`);
 }
 
@@ -45,5 +47,6 @@ export async function messageClient(form: FormData): Promise<void> {
   if (!order) redirect("/trainer/clients");
 
   const channelId = await ensureDirectChannel(user.id, clientId);
+  Sentry.logger.info("Conversation opened", { startedBy: "coach" });
   redirect(`/trainer/messages?c=${encodeURIComponent(channelId)}`);
 }
