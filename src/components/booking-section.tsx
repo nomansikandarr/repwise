@@ -14,6 +14,8 @@ export async function BookingSection({ slug }: { slug: string }) {
       userId: trainerProfiles.userId,
       name: profiles.displayName,
       timezone: profiles.timezone,
+      blockJummah: trainerProfiles.blockJummah,
+      ramadanBreaks: trainerProfiles.ramadanBreaks,
       sessionPrice: trainerProfiles.sessionPrice,
       sessionMinutes: trainerProfiles.sessionMinutes,
     })
@@ -37,6 +39,7 @@ export async function BookingSection({ slug }: { slug: string }) {
     rules,
     booked: taken.map((t) => t.startsAt),
     timezone: coach.timezone,
+    breaks: { jummah: coach.blockJummah, ramadan: coach.ramadanBreaks },
     sessionMinutes: coach.sessionMinutes,
     now,
     days: 7,

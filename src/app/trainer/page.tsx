@@ -52,7 +52,7 @@ export default async function TrainerOverview() {
         <StatCard label="Rating" value={rating ? rating.toFixed(1) : "New"} hint={`${coach?.ratingCount ?? 0} reviews`} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Panel
             title="Earnings, last 30 days"

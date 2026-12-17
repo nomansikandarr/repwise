@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCancel, canJoin, groupByDay, openSlots, zonedToUtc } from "./slots";
+import { canCancel, canJoin, groupByDay, isRamadan, openSlots, zonedToUtc } from "./slots";
 
 const KHI = "Asia/Karachi"; // UTC+5, no DST
 
@@ -54,6 +54,49 @@ describe("openSlots", () => {
 
   it("returns nothing without rules", () => {
     expect(openSlots({ rules: [], booked: [], timezone: KHI, sessionMinutes: 60, now })).toEqual([]);
+  });
+});
+
+describe("prayer and Ramadan breaks", () => {
+  const iso = (slots: Date[]) => slots.map((s) => s.toISOString());
+
+  it("blocks 12:30–2:30 PM on Fridays when Jummah is on", () => {
+    const now = new Date("2026-11-13T00:00:00Z"); // Friday 13 Nov 2026, 5 AM PKT
+    const rules = [{ weekday: 5, startMinute: 11 * 60, endMinute: 16 * 60 }];
+    const opts = { rules, booked: [], timezone: KHI, sessionMinutes: 60, now, days: 1, leadHours: 0 };
+    expect(openSlots(opts)).toHaveLength(5);
+    expect(iso(openSlots({ ...opts, breaks: { jummah: true } }))).toEqual([
+      "2026-11-13T06:00:00.000Z", // 11 AM
+      "2026-11-13T10:00:00.000Z", // 3 PM (12, 1 and 2 PM overlap the break)
+    ]);
+  });
+
+  it("leaves other weekdays alone", () => {
+    const now = new Date("2026-11-12T00:00:00Z"); // Thursday
+    const rules = [{ weekday: 4, startMinute: 12 * 60, endMinute: 15 * 60 }];
+    expect(openSlots({ rules, booked: [], timezone: KHI, sessionMinutes: 60, now, days: 1, leadHours: 0, breaks: { jummah: true } })).toHaveLength(3);
+  });
+
+  it("blocks sehri and iftar only on Ramadan dates", () => {
+    const rules = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, startMinute: 4 * 60, endMinute: 21 * 60 }));
+    const day = (date: string) =>
+      iso(openSlots({ rules, booked: [], timezone: KHI, sessionMinutes: 60, now: new Date(`${date}T00:00:00+05:00`), days: 1, leadHours: 0, breaks: { ramadan: true } }));
+
+    const ramadan = day("2027-02-20");
+    expect(ramadan).not.toContain("2027-02-19T23:00:00.000Z"); // 4 AM sehri
+    expect(ramadan).toContain("2027-02-20T01:00:00.000Z"); // 6 AM
+    expect(ramadan).toContain("2027-02-20T11:00:00.000Z"); // 4 PM
+    expect(ramadan).not.toContain("2027-02-20T12:00:00.000Z"); // 5 PM runs into iftar
+    expect(ramadan).not.toContain("2027-02-20T14:00:00.000Z"); // 7 PM
+    expect(ramadan).toContain("2027-02-20T15:00:00.000Z"); // 8 PM
+    expect(day("2027-04-20")).toHaveLength(17); // after Eid: every hour from 4 AM to 8 PM
+  });
+
+  it("knows the expected Ramadan dates", () => {
+    expect(isRamadan(2027, 2, 20)).toBe(true);
+    expect(isRamadan(2027, 3, 20)).toBe(false);
+    expect(isRamadan(2028, 2, 1)).toBe(true);
+    expect(isRamadan(2026, 12, 17)).toBe(false);
   });
 });
 

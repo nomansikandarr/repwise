@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { and, eq, min } from "drizzle-orm";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { lessons, profiles, programs, trainerProfiles } from "@/db/schema";
@@ -42,9 +43,9 @@ async function ownProgram(trainerId: string, programId: string) {
   return row ?? null;
 }
 
-/** Coach profile photo, uploaded to /avatars/<userId>. */
-export async function saveCoachPhoto(upload: UploadedFile): Promise<SaveResult> {
-  const user = await requireRole("trainer");
+/** Profile photo for any signed-in user, uploaded to /avatars/<userId>. Coaches' public photo changes too. */
+export async function saveMyPhoto(upload: UploadedFile): Promise<SaveResult> {
+  const user = await requireUser();
   const parsed = uploadIn(`/avatars/${user.id}`).safeParse(upload);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   await db.transaction(async (tx) => {
@@ -54,7 +55,8 @@ export async function saveCoachPhoto(upload: UploadedFile): Promise<SaveResult> 
       .set({ photoUrl: parsed.data.path, photoFocus: null })
       .where(eq(trainerProfiles.userId, user.id));
   });
-  invalidateCatalog(); // directory, profile and program pages show the photo
+  if (user.profile.role === "trainer") invalidateCatalog(); // directory, profile and program pages show the photo
+  else refresh(); // header avatar
   return {};
 }
 

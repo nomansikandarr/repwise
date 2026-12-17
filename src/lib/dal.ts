@@ -1,5 +1,6 @@
 import "server-only";
 import { eq } from "drizzle-orm";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
@@ -23,6 +24,10 @@ export type CurrentUser = {
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // Touch request data first so Cache Components never tries to prerender this.
   await cookies();
+  // Prefetch prerenders can run with cookies but must not read the clock.
+  // Verifying the session JWT does (it checks `exp` against the current time),
+  // so the rest only runs for real requests.
+  await io();
   if (authDisabledInDev()) return null;
   const { data } = await getAuth().getSession();
   const user = data?.user;

@@ -50,7 +50,7 @@ export function ApplicationsBoard({ initial }: { initial: Application[] }) {
 
   return (
     <>
-      <div className="mb-5 flex gap-2">
+      <div className="mb-5 flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <button
             key={f}

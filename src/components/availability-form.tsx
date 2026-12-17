@@ -24,17 +24,21 @@ export function AvailabilityForm({
   initial,
   sessionMinutes,
   price,
+  breaks,
   timezoneLabel,
 }: {
   initial: { weekday: number; startMinute: number; endMinute: number }[];
   sessionMinutes: number;
   price: number;
+  breaks: { jummah: boolean; ramadan: boolean };
   timezoneLabel: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [minutes, setMinutes] = useState(sessionMinutes);
   const [rupees, setRupees] = useState(price);
+  const [jummah, setJummah] = useState(breaks.jummah);
+  const [ramadan, setRamadan] = useState(breaks.ramadan);
   const [days, setDays] = useState(() =>
     WEEKDAY.map((wd) => {
       const ranges = initial
@@ -53,7 +57,7 @@ export function AvailabilityForm({
       d.on ? d.ranges.map((r) => ({ weekday: WEEKDAY[i], startMinute: r.start, endMinute: r.end })) : [],
     );
     start(async () => {
-      const result = await saveAvailability({ rules, sessionMinutes: minutes, price: rupees });
+      const result = await saveAvailability({ rules, sessionMinutes: minutes, price: rupees, breaks: { jummah, ramadan } });
       if (!result.ok) return void toast.error(result.error);
       toast.success("Availability saved");
       router.refresh();
@@ -77,7 +81,7 @@ export function AvailabilityForm({
                 <Switch checked={d.on} onCheckedChange={(on) => update(i, (x) => ({ ...x, on }))} aria-label={`${DAYS[i]} available`} />
                 <span className={d.on ? "font-medium" : "text-muted-foreground"}>{DAYS[i]}</span>
               </label>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex min-w-56 flex-1 flex-col gap-2">
                 {d.on ? (
                   <>
                     {d.ranges.map((r, k) => (
@@ -160,21 +164,24 @@ export function AvailabilityForm({
           </div>
         </Panel>
         <Panel title="Prayer & Ramadan breaks">
-          <div className="space-y-4 p-5 text-sm opacity-60">
+          <div className="space-y-4 p-5 text-sm">
             <label className="flex items-center justify-between gap-4">
               <span>
                 <span className="block font-medium">Block Jummah time</span>
-                <span className="text-muted-foreground">Coming soon</span>
+                <span className="text-muted-foreground">No sessions on Fridays from 12:30 to 2:30 PM.</span>
               </span>
-              <Switch disabled />
+              <Switch checked={jummah} onCheckedChange={setJummah} />
             </label>
             <label className="flex items-center justify-between gap-4">
               <span>
                 <span className="block font-medium">Ramadan schedule</span>
-                <span className="text-muted-foreground">Coming soon</span>
+                <span className="text-muted-foreground">
+                  During Ramadan, no sessions from 3:30 to 6:00 AM (sehri) or 5:30 to 8:00 PM (iftar and Maghrib).
+                </span>
               </span>
-              <Switch disabled />
+              <Switch checked={ramadan} onCheckedChange={setRamadan} />
             </label>
+            <p className="text-xs text-muted-foreground">Times are in your timezone. Sessions already booked stay as they are. Click Save changes to apply.</p>
           </div>
         </Panel>
       </div>

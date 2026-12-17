@@ -11,6 +11,6 @@ type Props = Omit<ImageProps, "src" | "loader"> & { src: string; transformation?
  * Google sign-up photos, render as-is with no transformation.
  */
 export function MediaImage({ src, transformation, ...props }: Props) {
-  if (isExternalImage(src)) return <NextImage src={src} unoptimized {...props} />;
+  if (isExternalImage(src)) return <NextImage src={src} unoptimized referrerPolicy="no-referrer" {...props} />;
   return <IKImage urlEndpoint={IMAGEKIT_URL_ENDPOINT} src={src} transformation={transformation} {...props} />;
 }

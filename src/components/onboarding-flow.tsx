@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Dumbbell, Loader2, UserRound } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { startTransition, useActionState, useState, useTransition } from "react";
 import { Field, GhostButton, PrimaryButton, SelectInput, TextArea, TextInput } from "@/components/form";
 import { MediaImage } from "@/components/media-image";
 import { IMAGE_TYPES, MB, Uploader } from "@/components/uploader";
@@ -38,7 +38,15 @@ export function OnboardingFlow({
 
   if (step === "apply") {
     return (
-      <form action={apply} className="space-y-5">
+      <form
+        // onSubmit, not `action`: React resets a form after its action runs, which would wipe the inputs when validation fails.
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          startTransition(() => apply(data));
+        }}
+        className="space-y-5"
+      >
         <div>
           <p className="eyebrow text-lime mb-3">Step 2 of 2</p>
           <h1 className="display text-3xl">Apply as a coach</h1>

@@ -124,6 +124,8 @@ export async function bookSession(input: { slug: string; startsAt: string; idemp
       minutes: trainerProfiles.sessionMinutes,
       name: profiles.displayName,
       timezone: profiles.timezone,
+      blockJummah: trainerProfiles.blockJummah,
+      ramadanBreaks: trainerProfiles.ramadanBreaks,
     })
     .from(trainerProfiles)
     .innerJoin(profiles, eq(profiles.userId, trainerProfiles.userId))
@@ -144,6 +146,7 @@ export async function bookSession(input: { slug: string; startsAt: string; idemp
     rules,
     booked: taken.map((t) => t.startsAt),
     timezone: coach.timezone,
+    breaks: { jummah: coach.blockJummah, ramadan: coach.ramadanBreaks },
     sessionMinutes: coach.minutes,
     now,
   });

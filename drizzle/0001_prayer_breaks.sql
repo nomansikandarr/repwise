@@ -1,0 +1,2 @@
+ALTER TABLE "trainer_profiles" ADD COLUMN "block_jummah" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "trainer_profiles" ADD COLUMN "ramadan_breaks" boolean DEFAULT false NOT NULL;

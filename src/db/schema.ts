@@ -66,6 +66,10 @@ export const trainerProfiles = pgTable(
     yearsExperience: smallint("years_experience").notNull().default(0),
     sessionPrice: integer("session_price").notNull().default(3000),
     sessionMinutes: smallint("session_minutes").notNull().default(60),
+    /** No sessions during Friday prayer (see JUMMAH_BREAK). */
+    blockJummah: boolean("block_jummah").notNull().default(false),
+    /** No sessions around sehri and iftar during Ramadan (see RAMADAN_BREAKS). */
+    ramadanBreaks: boolean("ramadan_breaks").notNull().default(false),
     photoUrl: text("photo_url"),
     /** CSS object-position for the photo crop, e.g. "50% 20%". */
     photoFocus: text("photo_focus"),

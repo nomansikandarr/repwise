@@ -13,6 +13,47 @@ export const BOOKING_DAYS_AHEAD = 14;
 export const BOOKING_LEAD_HOURS = 12;
 export const CANCEL_WINDOW_HOURS = 24;
 
+/** Optional breaks a coach can switch on. Times are the coach's local time. */
+export type Breaks = { jummah?: boolean; ramadan?: boolean };
+type Window = { start: number; end: number };
+
+/** Friday prayer: no sessions from 12:30 to 2:30 PM. */
+export const JUMMAH_BREAK: Window = { start: 12 * 60 + 30, end: 14 * 60 + 30 };
+
+/** Ramadan: no sessions around sehri (3:30–6:00 AM) or iftar and Maghrib (5:30–8:00 PM). */
+export const RAMADAN_BREAKS: Window[] = [
+  { start: 3 * 60 + 30, end: 6 * 60 },
+  { start: 17 * 60 + 30, end: 20 * 60 },
+];
+
+/**
+ * Expected Ramadan dates, first and last day inclusive. The real dates depend
+ * on moon sighting, so each range starts a day early and ends a day late.
+ * Add the next year's range before these run out.
+ */
+export const RAMADAN_DATES: [string, string][] = [
+  ["2027-02-07", "2027-03-10"], // 1448 AH
+  ["2028-01-27", "2028-02-27"], // 1449 AH
+  ["2029-01-15", "2029-02-15"], // 1450 AH
+];
+
+const dateKey = (year: number, month: number, day: number) =>
+  `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+/** Whether a calendar date falls in the expected Ramadan dates. */
+export function isRamadan(year: number, month: number, day: number): boolean {
+  const key = dateKey(year, month, day);
+  return RAMADAN_DATES.some(([from, to]) => key >= from && key <= to);
+}
+
+/** The blocked windows on one calendar day. */
+export function blockedWindows(year: number, month: number, day: number, weekday: number, breaks: Breaks = {}): Window[] {
+  const out: Window[] = [];
+  if (breaks.jummah && weekday === 5) out.push(JUMMAH_BREAK);
+  if (breaks.ramadan && isRamadan(year, month, day)) out.push(...RAMADAN_BREAKS);
+  return out;
+}
+
 /** Offset (minutes) of `timeZone` from UTC at the given instant. */
 function offsetMinutes(instant: Date, timeZone: string): number {
   const parts = new Intl.DateTimeFormat("en-US", {
@@ -61,6 +102,7 @@ export function openSlots(opts: {
   now: Date;
   days?: number;
   leadHours?: number;
+  breaks?: Breaks;
 }): Date[] {
   const { rules, timezone, sessionMinutes, now, days = BOOKING_DAYS_AHEAD, leadHours = BOOKING_LEAD_HOURS } = opts;
   if (sessionMinutes <= 0) return [];
@@ -74,8 +116,10 @@ export function openSlots(opts: {
     const ref = new Date(Date.UTC(today.year, today.month - 1, today.day + i, 12));
     const { year, month, day } = { year: ref.getUTCFullYear(), month: ref.getUTCMonth() + 1, day: ref.getUTCDate() };
     const weekday = ref.getUTCDay();
+    const blocked = blockedWindows(year, month, day, weekday, opts.breaks);
     for (const rule of rules.filter((r) => r.weekday === weekday)) {
       for (let m = rule.startMinute; m + sessionMinutes <= rule.endMinute; m += sessionMinutes) {
+        if (blocked.some((b) => m < b.end && m + sessionMinutes > b.start)) continue; // overlaps a break
         const start = zonedToUtc(year, month, day, m, timezone);
         if (start.getTime() >= earliest && !taken.has(start.getTime())) slots.push(start);
       }

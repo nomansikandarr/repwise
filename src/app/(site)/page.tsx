@@ -206,14 +206,17 @@ export default async function HomePage() {
       {/* Banner */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="relative isolate overflow-hidden rounded-lg bg-black text-white">
-          <MediaImage
-            src="/images/pushup.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="-z-10 object-cover opacity-45"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/50 to-black/80" />
+          {/* On wide screens the photo sits right of the headline, so the athlete shows in the gap between text and icons. */}
+          <div className="absolute inset-0 -z-10 lg:left-[30%]">
+            <MediaImage
+              src="/images/pushup.jpg"
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 70vw, 100vw"
+              className="object-cover object-[30%_55%] opacity-40 lg:opacity-85"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-black/80 lg:from-black lg:via-transparent lg:via-40% lg:to-black/90" />
+          </div>
           <div className="grid gap-10 p-8 sm:p-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
             <div>
               <h2 className="display text-4xl sm:text-5xl">

@@ -124,6 +124,7 @@ const availabilitySchema = z.object({
   rules: z.array(rangeSchema).max(50),
   sessionMinutes: z.number().int().refine((m) => [30, 45, 60, 90].includes(m), "Choose 30, 45, 60 or 90 minutes."),
   price: z.number().int().min(500, "Minimum price is Rs 500.").max(100_000),
+  breaks: z.object({ jummah: z.boolean(), ramadan: z.boolean() }),
 });
 
 export async function saveAvailability(input: z.input<typeof availabilitySchema>): Promise<ActionResult> {
@@ -131,7 +132,7 @@ export async function saveAvailability(input: z.input<typeof availabilitySchema>
   const parsed = availabilitySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid hours." };
 
-  const { rules, sessionMinutes, price } = parsed.data;
+  const { rules, sessionMinutes, price, breaks } = parsed.data;
   for (let day = 0; day < 7; day++) {
     const list = rules.filter((r) => r.weekday === day).sort((a, b) => a.startMinute - b.startMinute);
     for (let i = 1; i < list.length; i++) {
@@ -144,7 +145,7 @@ export async function saveAvailability(input: z.input<typeof availabilitySchema>
     if (rules.length) await tx.insert(availabilityRules).values(rules.map((r) => ({ ...r, trainerId: user.id })));
     await tx
       .update(trainerProfiles)
-      .set({ sessionMinutes, sessionPrice: price })
+      .set({ sessionMinutes, sessionPrice: price, blockJummah: breaks.jummah, ramadanBreaks: breaks.ramadan })
       .where(eq(trainerProfiles.userId, user.id));
   });
 

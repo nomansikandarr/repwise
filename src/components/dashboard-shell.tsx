@@ -72,6 +72,7 @@ async function HeaderUser() {
   return (
     <UserMenu
       showName
+      userId={user.id}
       name={user.profile.displayName}
       email={user.email}
       image={user.profile.avatarUrl ?? user.image}

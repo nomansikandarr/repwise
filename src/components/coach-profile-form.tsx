@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { saveCoachProfile } from "@/app/trainer/profile/actions";
 import { Panel } from "@/components/dashboard-ui";
@@ -32,7 +32,14 @@ export function CoachProfileForm({ values }: { values: Values }) {
     state?.fieldErrors?.[f] && <span className="mt-1.5 block text-xs text-destructive">{state.fieldErrors[f]}</span>;
 
   return (
-    <form action={action}>
+    <form
+      // onSubmit, not `action`: React resets a form after its action runs, which would wipe the inputs when validation fails.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => action(data));
+      }}
+    >
       <Panel title="About you" action={<PrimaryButton type="submit" disabled={pending} className="h-9 px-4 text-[11px]">{pending && <Loader2 className="size-4 animate-spin" />}Save changes</PrimaryButton>}>
         <div className="space-y-5 p-5">
           <div className="grid gap-5 sm:grid-cols-2">

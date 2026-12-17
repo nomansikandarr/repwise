@@ -1,8 +1,9 @@
 "use client";
 
-import { LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import { Camera, LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { PhotoDialog } from "@/components/photo-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { avatarUrl } from "@/lib/media";
 import {
@@ -17,6 +18,7 @@ import { authClient } from "@/lib/auth/client";
 import { initials } from "@/lib/utils";
 
 type Props = {
+  userId: string;
   name: string;
   email: string;
   image: string | null;
@@ -27,8 +29,9 @@ type Props = {
 
 const ROLE_LABEL = { client: "Member", trainer: "Coach", admin: "Admin" };
 
-export function UserMenu({ name, email, image, role, showName }: Props) {
+export function UserMenu({ userId, name, email, image, role, showName }: Props) {
   const [signingOut, setSigningOut] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
 
   async function signOut() {
     setSigningOut(true);
@@ -66,6 +69,9 @@ export function UserMenu({ name, email, image, role, showName }: Props) {
             <LayoutDashboard /> Dashboard
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setPhotoOpen(true)}>
+          <Camera /> Profile photo
+        </DropdownMenuItem>
         {role === "trainer" && (
           <DropdownMenuItem asChild>
             <Link href="/trainer/profile">
@@ -85,6 +91,8 @@ export function UserMenu({ name, email, image, role, showName }: Props) {
           <LogOut /> {signingOut ? "Signing out…" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
+      {/* The menu root renders no element, so the dialog can live here and outlast the closed menu. */}
+      <PhotoDialog open={photoOpen} onOpenChange={setPhotoOpen} userId={userId} name={name} image={image} />
     </DropdownMenu>
   );
 }

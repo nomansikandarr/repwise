@@ -6,7 +6,7 @@ import { CoachProfileForm } from "@/components/coach-profile-form";
 import { PageTitle, Panel } from "@/components/dashboard-shell";
 import { MediaImage } from "@/components/media-image";
 import { IMAGE_TYPES, MB, Uploader } from "@/components/uploader";
-import { saveCoachPhoto } from "@/actions/media";
+import { saveMyPhoto } from "@/actions/media";
 import { TRANSFORMS } from "@/lib/media";
 import { getMyTrainerProfile, requireUser } from "@/lib/dal";
 import { PLACEHOLDER_PHOTO } from "@/lib/queries";
@@ -62,7 +62,7 @@ export default async function TrainerProfilePage() {
                 accept={IMAGE_TYPES}
                 maxBytes={5 * MB}
                 folder={`/avatars/${user.id}`}
-                onSave={saveCoachPhoto}
+                onSave={saveMyPhoto}
                 label="Replace photo"
                 hint="JPG, PNG or WebP, up to 5 MB. Shown on your card, profile and in chat."
               />

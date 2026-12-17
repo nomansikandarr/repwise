@@ -219,6 +219,7 @@ export async function getOwnProgram(trainerId: string, slug: string) {
       price: programs.price,
       cover: programs.coverUrl,
       focus: programs.coverFocus,
+      tags: programs.tags,
       published: programs.published,
     })
     .from(programs)
@@ -231,4 +232,23 @@ export async function getOwnProgram(trainerId: string, slug: string) {
     .where(eq(lessons.programId, program.id))
     .orderBy(asc(lessons.position));
   return { ...program, lessons: lessonRows };
+}
+
+/** All of the coach's programs, drafts included, for the programs page. */
+export async function listOwnPrograms(trainerId: string) {
+  const rows = await db
+    .select({
+      slug: programs.slug,
+      title: programs.title,
+      cover: programs.coverUrl,
+      focus: programs.coverFocus,
+      price: programs.price,
+      students: programs.studentCount,
+      published: programs.published,
+      lessons: sql<number>`(select count(*) from ${lessons} where ${lessons.programId} = ${programs.id})::int`,
+    })
+    .from(programs)
+    .where(eq(programs.trainerId, trainerId))
+    .orderBy(desc(programs.published), desc(programs.studentCount), desc(programs.createdAt));
+  return rows.map((r) => ({ ...r, cover: r.cover ?? PLACEHOLDER_PHOTO, focus: r.focus ?? undefined }));
 }

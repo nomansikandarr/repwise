@@ -28,6 +28,7 @@ export default async function AvailabilityPage() {
         initial={rules}
         sessionMinutes={coach.sessionMinutes}
         price={coach.sessionPrice}
+        breaks={{ jummah: coach.blockJummah, ramadan: coach.ramadanBreaks }}
         timezoneLabel={zoneLabel(user.profile.timezone)}
       />
     </>

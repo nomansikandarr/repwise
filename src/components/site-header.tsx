@@ -86,6 +86,7 @@ async function HeaderAuth() {
   }
   return (
     <UserMenu
+      userId={user.id}
       name={user.profile.displayName}
       email={user.email}
       image={user.profile.avatarUrl ?? user.image}
