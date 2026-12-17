@@ -13,8 +13,11 @@ neon env pull                # writes the Neon env vars into .env.local
 # add NEON_AUTH_COOKIE_SECRET + ADMIN_EMAIL to .env.local (see .env.example)
 pnpm db:migrate              # create tables (uses DATABASE_URL_UNPOOLED)
 pnpm db:seed                 # demo data + 3 demo logins
+pnpm stream:setup            # once: creates the private "repwise_session" call type
 pnpm dev                     # http://localhost:3000
 ```
+
+Stream keys: run `getstream env --target next` with the [Stream CLI](https://getstream.io/cli.sh) (on Windows, run it inside WSL), or copy them from the Stream dashboard into `NEXT_PUBLIC_STREAM_API_KEY` and `STREAM_API_SECRET`.
 
 The project is linked to Neon through `.neon` and `neon.ts`. `neon deploy` provisions the services declared in `neon.ts` (Postgres, Auth, Object Storage, Functions, AI Gateway, Realtime) and pulls their env vars.
 
@@ -34,8 +37,11 @@ New sign-ups go through `/onboarding`: members start training immediately; coach
 
 - **Real (Neon Postgres + Neon Auth):** accounts, roles, onboarding, coach approval, coach profile, public trainer/program pages, mock checkout (orders + enrollments), lesson progress, coach availability, live booking slots, booking + 24h cancellation with refund, reviews, member notifications, member and coach dashboards, earnings and clients.
 - **Live (Neon Realtime):** the coach dashboard's "Earned this month" card and "Live sales" feed update the moment a sale or refund happens, with no refresh (`src/lib/realtime.ts`, renewed via `/api/live/sales`).
+- **Chat (Stream Chat):** 1:1 conversations between a member and a coach, with reactions, quoted replies and threads. A member starts one with **Message** on a coach's profile (or **Ask coach** in a lesson). A coach starts one from **Clients**, but only with someone who has bought from them. Conversations are created on the server (`src/actions/conversations.ts`), and the Messages tab in the sidebar shows a live unread count.
+- **Video (Stream Video):** each booking has its own private call, created on the server with only the coach and the member as members. The call type `repwise_session` lets only call members join. The room opens 10 minutes before the start and closes at the end. It has a lobby with camera and mic preview and device settings, and the browser asks for camera and mic only after **Set up camera & mic** is clicked (`src/app/call/[bookingId]`).
+- **Stream tokens** are minted on the server at `/api/stream/token`, after the Neon Auth session check, and last 4 hours. Only an id, a display name and an avatar are sent to Stream.
 - **Payments are simulated** (`src/lib/payments`): orders, fees and refunds are recorded, no money moves.
-- **Still demo:** chat conversations and the video call screen (Stream, phases 5–6), video playback and uploads (ImageKit, phase 4), coach program editing.
+- **Still demo:** video playback and uploads (ImageKit, phase 4), coach program editing.
 
 ### Tests
 
@@ -58,7 +64,7 @@ pnpm db:seed                        # reset demo data afterwards
 3. Add every variable from `.env.local` under **Settings → Environment Variables**, with `NEXT_PUBLIC_APP_URL` set to the Vercel URL.
 4. Add the Vercel URL to Neon Auth's trusted domains: `neon neon-auth domain add https://your-app.vercel.app` (localhost is already allowed).
 
-Stream and ImageKit keys are needed from phase 4 onward.
+Stream keys are needed for chat and video. ImageKit keys are needed from phase 4 onward.
 
 ## Scripts
 
@@ -71,6 +77,7 @@ Stream and ImageKit keys are needed from phase 4 onward.
 | `pnpm db:migrate` | Apply migrations to `DATABASE_URL` |
 | `pnpm db:studio` | Browse the database |
 | `pnpm db:seed` | Reset demo data and demo logins |
+| `pnpm stream:setup` | Create the private Stream call type (once per Stream app; safe to re-run) |
 | `npm run test:e2e` | End-to-end tests (needs a build) |
 
 ## Project layout
@@ -83,6 +90,8 @@ src/
   db/schema.ts       Drizzle schema (all tables)
   lib/dal.ts         session → user + profile (the only place that reads auth)
   lib/auth/          Neon Auth server/client
+  lib/stream.ts      Stream server access: tokens, users, conversations, booking calls
+  components/stream/ Stream provider, chat workspace, call room, theme
   proxy.ts           optimistic route protection
 drizzle/             SQL migrations
 ```

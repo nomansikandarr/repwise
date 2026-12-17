@@ -1,7 +1,7 @@
 import { MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { messageClient } from "@/actions/conversations";
 import { PageTitle, Panel, StatCard } from "@/components/dashboard-shell";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { coachClients, coachStats } from "@/lib/coach";
@@ -53,9 +53,12 @@ export default async function ClientsPage() {
                 <TableCell className="text-right font-medium tabular-nums">{formatPrice(c.spent)}</TableCell>
                 <TableCell className="text-muted-foreground">{c.last}</TableCell>
                 <TableCell className="pr-5 text-right">
-                  <Link href="/trainer/messages" aria-label={`Message ${c.name}`} className="inline-grid size-8 place-items-center rounded-md border hover:border-brand">
-                    <MessageSquare className="size-3.5" />
-                  </Link>
+                  <form action={messageClient} className="inline-block">
+                    <input type="hidden" name="clientId" value={c.clientId} />
+                    <button type="submit" aria-label={`Message ${c.name}`} className="inline-grid size-8 cursor-pointer place-items-center rounded-md border hover:border-brand">
+                      <MessageSquare className="size-3.5" />
+                    </button>
+                  </form>
                 </TableCell>
               </TableRow>
             ))}

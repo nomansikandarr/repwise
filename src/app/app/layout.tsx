@@ -6,7 +6,7 @@ const NAV: NavItem[] = [
   { href: "/app", label: "Dashboard", icon: "home", exact: true },
   { href: "/app/programs", label: "My programs", icon: "programs" },
   { href: "/app/bookings", label: "Bookings", icon: "bookings" },
-  { href: "/app/messages", label: "Messages", icon: "messages", badge: 2 },
+  { href: "/app/messages", label: "Messages", icon: "messages", badge: "chat" },
   { href: "/app/notifications", label: "Notifications", icon: "bell" },
   { href: "/trainers", label: "Find a trainer", icon: "search" },
 ];

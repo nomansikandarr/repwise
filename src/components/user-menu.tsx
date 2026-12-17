@@ -2,7 +2,6 @@
 
 import { LayoutDashboard, LogOut, ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -28,14 +27,14 @@ type Props = {
 const ROLE_LABEL = { client: "Member", trainer: "Coach", admin: "Admin" };
 
 export function UserMenu({ name, email, image, role, showName }: Props) {
-  const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
   async function signOut() {
     setSigningOut(true);
     await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    // A full page load, not a client navigation: it drops the Stream chat and
+    // video connections, so the next user never inherits this user's session.
+    window.location.assign(window.location.origin);
   }
 
   return (

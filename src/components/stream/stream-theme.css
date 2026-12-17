@@ -1,0 +1,124 @@
+/*
+ * Repwise look for Stream's prebuilt components, through their design tokens only.
+ * The app's own tokens (globals.css) already switch between light and dark, so
+ * one mapping covers both themes. Selectors are scoped to our wrappers
+ * (.rw-chat, .rw-call) so they win over the SDK's dark-theme rules.
+ */
+
+/* ---------- Chat (stream-chat-react v15) ---------- */
+.rw-chat .str-chat,
+.rw-chat .str-chat.str-chat__theme-dark,
+.str-chat__modal-overlay.str-chat {
+  --str-chat__font-family: var(--font-geist-sans), system-ui, sans-serif;
+  --str-chat__accent-primary: var(--brand);
+  --str-chat__text-on-accent: var(--brand-foreground);
+  --str-chat__badge-text-on-accent: var(--brand-foreground);
+  --str-chat__button-primary-bg: var(--brand);
+  --str-chat__button-primary-text: var(--brand-foreground);
+
+  --str-chat__background-core-app: var(--background);
+  --str-chat__background-core-elevation-1: var(--card);
+  --str-chat__background-core-highlight: color-mix(in oklch, var(--brand) 12%, var(--card));
+  --str-chat__background-core-surface-subtle: var(--muted);
+  --str-chat__background-utility-hover: color-mix(in oklch, var(--foreground) 6%, transparent);
+  --str-chat__background-utility-pressed: color-mix(in oklch, var(--foreground) 10%, transparent);
+  --str-chat__background-utility-selected: color-mix(in oklch, var(--brand) 16%, transparent);
+  --str-chat__border-core-default: var(--border);
+  --str-chat__border-core-subtle: var(--border);
+  --str-chat__text-primary: var(--foreground);
+  --str-chat__text-secondary: var(--muted-foreground);
+  --str-chat__text-tertiary: var(--muted-foreground);
+  --str-chat__text-link: var(--brand-text);
+
+  /* Own messages: lime bubble, dark text. Everyone else's: card bubble with a hairline. */
+  --str-chat__chat-bg-outgoing: var(--brand);
+  --str-chat__chat-border-outgoing: var(--brand);
+  --str-chat__chat-text-outgoing: var(--brand-foreground);
+  --str-chat__chat-bg-attachment-outgoing: color-mix(in oklch, var(--brand) 80%, black);
+  --str-chat__chat-text-timestamp: var(--muted-foreground);
+
+  --str-chat__channel-list-width: 320px;
+  --str-chat__thread-list-width: 320px;
+}
+
+/* The inbox fills the space under the page title. */
+.rw-chat {
+  height: calc(100svh - 13rem);
+  min-height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 1.4);
+}
+@media (min-width: 1024px) {
+  .rw-chat {
+    height: calc(100svh - 11rem);
+  }
+}
+.rw-chat > .str-chat {
+  height: 100%;
+}
+.rw-chat__list {
+  display: contents;
+}
+.rw-chat__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted-foreground);
+}
+.rw-chat__back {
+  display: none;
+}
+
+/*
+ * Phones: one panel at a time. With no conversation open the list fills the
+ * screen; with one open, the conversation does, with a back button. Stream's
+ * stylesheet hides the list below 768px and leaves showing it to the app.
+ */
+@media (max-width: 767px) {
+  /* The SDK slides the list in as an overlay offset by the selector rail; show it in the flow instead. */
+  .rw-chat__list:not(.rw-chat__list--behind) .str-chat__channel-list {
+    position: relative;
+    inset: auto;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  /* While the list shows, the channel area (or its empty state) is hidden: one pane at a time on phones. */
+  .rw-chat:has(.rw-chat__list:not(.rw-chat__list--behind)) .str-chat__chat-view__channels > .str-chat__channel {
+    display: none;
+  }
+  .rw-chat__list--behind .str-chat__channel-list {
+    display: none;
+  }
+  .rw-chat__back {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-end: 0.25rem;
+    border-radius: 9999px;
+    color: var(--foreground);
+  }
+}
+
+/* ---------- Video (@stream-io/video-react-sdk 1.x) ---------- */
+.rw-call .str-video {
+  --str-video__primary-color: var(--brand);
+  --str-video__brand-color1: var(--brand);
+  --str-video__text-color1: #f5f5f0;
+  --str-video__background-color0: #0b0b09;
+  --str-video__background-color1: #121210;
+  --str-video__background-color2: #1a1a17;
+  --str-video__background-color3: #232320;
+  --str-video__background-color4: #2c2c28;
+  --str-video__danger-color: oklch(0.63 0.22 25);
+  --str-video__border-radius-md: calc(var(--radius) * 1.4);
+  --str-video__border-radius-lg: calc(var(--radius) * 2);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}

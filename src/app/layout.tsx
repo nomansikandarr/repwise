@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
+import { StreamProvider } from "@/components/stream/stream-provider";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -30,7 +31,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col overflow-x-clip">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <TooltipProvider>
-            {children}
+            {/* Stream Chat + Video clients, mounted once; they connect only when a page needs them. */}
+            <StreamProvider>{children}</StreamProvider>
             <Toaster richColors position="top-center" />
           </TooltipProvider>
         </ThemeProvider>

@@ -1,9 +1,9 @@
 import { BadgeCheck, Languages, MapPin, MessageSquare, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { messageCoach } from "@/actions/conversations";
 import { Rating, SectionHeading, Stars, Tag } from "@/components/bits";
 import { BookingSection } from "@/components/booking-section";
 import { ReviewSection } from "@/components/review-section";
@@ -58,9 +58,12 @@ export default async function TrainerPage({ params }: Props) {
             <a href="#book" className="eyebrow inline-flex h-11 items-center rounded-sm bg-brand px-6 text-brand-foreground hover:bg-brand/85">
               Book a session
             </a>
-            <Link href="/app/messages" className="eyebrow inline-flex h-11 items-center gap-2 rounded-sm border border-white/40 px-6 hover:border-white">
-              <MessageSquare className="size-4" /> Message
-            </Link>
+            <form action={messageCoach}>
+              <input type="hidden" name="slug" value={trainer.slug} />
+              <button type="submit" className="eyebrow inline-flex h-11 cursor-pointer items-center gap-2 rounded-sm border border-white/40 px-6 hover:border-white">
+                <MessageSquare className="size-4" /> Message
+              </button>
+            </form>
           </div>
         </div>
       </section>

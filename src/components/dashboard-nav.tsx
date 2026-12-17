@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { UnreadBadge } from "@/components/stream/unread-badge";
 import { cn } from "@/lib/utils";
 
 const ICONS = {
@@ -31,7 +32,8 @@ const ICONS = {
   shield: ShieldCheck,
 };
 
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; exact?: boolean };
+/** `badge: "chat"` shows the live unread-message count from Stream Chat. */
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number | "chat"; exact?: boolean };
 
 export function DashboardNav({ items, orientation }: { items: NavItem[]; orientation: "vertical" | "horizontal" }) {
   const pathname = usePathname();
@@ -51,7 +53,9 @@ export function DashboardNav({ items, orientation }: { items: NavItem[]; orienta
           >
             <Icon className="size-4" />
             {item.label}
-            {item.badge ? (
+            {item.badge === "chat" ? (
+              <UnreadBadge active={active} />
+            ) : item.badge ? (
               <span className={cn("ml-auto rounded-full px-1.5 text-[10px] font-bold", active ? "bg-black/20" : "bg-brand text-brand-foreground")}>
                 {item.badge}
               </span>

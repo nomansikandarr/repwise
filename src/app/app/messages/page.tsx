@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
-import { Chat } from "@/components/chat";
-import { clientConversations } from "@/lib/mock";
+import { ChatWorkspace, FindCoachHint } from "@/components/stream/chat-workspace";
 
 export const metadata: Metadata = { title: "Messages" };
 
-export default function MessagesPage() {
+type Props = { searchParams: Promise<{ c?: string }> };
+
+export default async function MessagesPage({ searchParams }: Props) {
+  const { c } = await searchParams;
   return (
     <>
       <h1 className="display mb-5 text-3xl">Messages</h1>
-      <Chat conversations={clientConversations} />
+      <ChatWorkspace initialChannelId={c} emptyHint={<FindCoachHint />} />
     </>
   );
 }

@@ -10,7 +10,7 @@ const NAV: NavItem[] = [
   { href: "/trainer/bookings", label: "Sessions", icon: "bookings" },
   { href: "/trainer/availability", label: "Availability", icon: "clock" },
   { href: "/trainer/clients", label: "Clients", icon: "users" },
-  { href: "/trainer/messages", label: "Messages", icon: "messages", badge: 4 },
+  { href: "/trainer/messages", label: "Messages", icon: "messages", badge: "chat" },
   { href: "/trainer/earnings", label: "Earnings", icon: "money" },
   { href: "/trainer/profile", label: "Profile", icon: "profile" },
 ];

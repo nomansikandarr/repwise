@@ -471,65 +471,6 @@ export const reviews: Review[] = [
   },
 ];
 
-export type ChatMessage = {
-  id: string;
-  from: "me" | "them";
-  text: string;
-  time: string;
-  reactions?: string[];
-  replyTo?: string;
-  thread?: number;
-};
-
-export type Conversation = {
-  id: string;
-  name: string;
-  avatar: string;
-  role: string;
-  online?: boolean;
-  unread: number;
-  last: string;
-  when: string;
-  messages: ChatMessage[];
-};
-
-const hamzaThread: ChatMessage[] = [
-  { id: "m1", from: "them", text: "Assalam o alaikum Ali! How did Tuesday's squat session feel?", time: "6:02 PM" },
-  { id: "m2", from: "me", text: "Wa alaikum assalam coach. Hit 80 kg for 5 on the last set. Knees felt fine this time.", time: "6:10 PM", reactions: ["💪", "🔥"] },
-  { id: "m3", from: "them", text: "MashaAllah, that is 10 kg up in three weeks. Keep the same weight on Thursday and add one rep per set.", time: "6:12 PM", thread: 2 },
-  { id: "m4", from: "me", text: "Got it. Quick question about diet: is two roti at dinner okay on training days?", time: "6:15 PM" },
-  { id: "m5", from: "them", text: "Yes, two roti with salan and a bowl of daal is perfect. Just keep the chai to one cup after.", time: "6:18 PM", replyTo: "is two roti at dinner okay on training days?", reactions: ["👍"] },
-  { id: "m6", from: "them", text: "See you on the call at 7:30 tonight. Bring your form-check video.", time: "6:19 PM" },
-];
-
-/* ---------- Chat (still demo until Stream chat, phase 6) ---------- */
-
-export const clientConversations: Conversation[] = [
-  { id: "c1", name: "Hamza Sheikh", avatar: "/images/dumbbell.jpg", role: "Strength coach", online: true, unread: 2, last: "See you on the call at 7:30 tonight.", when: "6:19 PM", messages: hamzaThread },
-  { id: "c2", name: "Usman Tariq", avatar: "/images/run.jpg", role: "Running coach", unread: 0, last: "Saturday 6 AM at F-9 park works.", when: "Yesterday", messages: [
-    { id: "u1", from: "me", text: "Coach, can we do the Saturday session outdoors?", time: "4:40 PM" },
-    { id: "u2", from: "them", text: "Saturday 6 AM at F-9 park works. Bring water, it is still warm.", time: "5:05 PM", reactions: ["👍"] },
-  ] },
-  { id: "c3", name: "Rohan Mehta", avatar: "/images/stretch.jpg", role: "Mobility coach", unread: 0, last: "Glad the back feels better!", when: "Mon", messages: [
-    { id: "r1", from: "me", text: "Week 3 done. Back pain is almost gone.", time: "9:12 AM" },
-    { id: "r2", from: "them", text: "Glad the back feels better! Keep the morning routine going.", time: "9:30 AM" },
-  ] },
-];
-
-export const trainerConversations: Conversation[] = [
-  { id: "t1", name: "Ali Raza", avatar: "/images/p-man1.jpg", role: "Desi Strength 12 · 4 sessions", online: true, unread: 1, last: "Is two roti at dinner okay on training days?", when: "6:15 PM", messages: hamzaThread.map((m) => ({ ...m, from: m.from === "me" ? "them" : "me" }) as ChatMessage) },
-  { id: "t2", name: "Saad Mahmood", avatar: "/images/p-pk1.jpg", role: "2 sessions booked", unread: 3, last: "Sent you my deadlift video", when: "5:48 PM", messages: [
-    { id: "s1", from: "them", text: "Coach, sent you my deadlift video. Is my back rounding?", time: "5:48 PM" },
-  ] },
-  { id: "t3", name: "Danish Iqbal", avatar: "/images/p-man3.jpg", role: "Ramadan Ready", unread: 0, last: "JazakAllah coach!", when: "Yesterday", messages: [
-    { id: "d1", from: "me", text: "Great work this week Danish. Add 2.5 kg to bench next session.", time: "8:10 PM" },
-    { id: "d2", from: "them", text: "JazakAllah coach!", time: "8:14 PM", reactions: ["🙏"] },
-  ] },
-  { id: "t4", name: "Hassan Javed", avatar: "/images/p-pk2.jpg", role: "New enquiry", unread: 0, last: "Do you coach beginners?", when: "Tue", messages: [
-    { id: "h1", from: "them", text: "Salam, do you coach complete beginners? I am 38 and never been to a gym.", time: "11:02 AM" },
-  ] },
-];
-
 export const notifications = [
   { id: "n1", icon: "calendar", title: "Session today at 7:30 PM", body: "Your 1:1 with Hamza Sheikh starts in 2 hours. You can join 10 minutes early.", when: "2h ago", unread: true },
   { id: "n2", icon: "message", title: "New message from Hamza Sheikh", body: "See you on the call at 7:30 tonight. Bring your form-check video.", when: "3h ago", unread: true },

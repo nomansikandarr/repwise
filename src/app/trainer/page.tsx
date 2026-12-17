@@ -1,14 +1,13 @@
 import { ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { PageTitle, Panel, StatCard } from "@/components/dashboard-shell";
 import { EarningsChart } from "@/components/earnings-chart";
 import { LiveFeed, LiveMonthNet, LiveMonthSales, LiveSales, LiveStatus } from "@/components/live-sales";
 import { SessionRow } from "@/components/session-row";
+import { InboxSummary } from "@/components/stream/inbox-summary";
 import { coachSessions, coachStats, earningsSummary, startOfMonth } from "@/lib/coach";
 import { getMyTrainerProfile, requireUser } from "@/lib/dal";
-import { trainerConversations } from "@/lib/mock";
 import { loadSales, realtimeUrl } from "@/lib/realtime";
 
 export const metadata: Metadata = { title: "Coach overview" };
@@ -96,33 +95,9 @@ export default async function TrainerOverview() {
             <LiveFeed />
           </Panel>
 
-          <Panel
-            title="Recent messages (demo)"
-            action={
-              <Link href="/trainer/messages" className="eyebrow flex items-center gap-2 text-[11px] text-muted-foreground hover:text-foreground">
-                Inbox <ArrowRight className="size-3.5" />
-              </Link>
-            }
-          >
-            <ul className="divide-y">
-              {trainerConversations.map((c) => (
-                <li key={c.id}>
-                  <Link href="/trainer/messages" className="flex items-center gap-3 p-4 hover:bg-accent/50 sm:px-5">
-                    <Image src={c.avatar} alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
-                    <div className="min-w-0 flex-1">
-                      <p className="flex justify-between gap-2 text-sm">
-                        <span className="truncate font-semibold">{c.name}</span>
-                        <span className="shrink-0 text-[11px] text-muted-foreground">{c.when}</span>
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">{c.last}</p>
-                    </div>
-                    {c.unread > 0 && (
-                      <span className="grid size-5 place-items-center rounded-full bg-brand text-[10px] font-bold text-brand-foreground">{c.unread}</span>
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {/* Stream Chat keeps this unread count live. */}
+          <Panel title="Messages">
+            <InboxSummary href="/trainer/messages" />
           </Panel>
         </div>
       </div>

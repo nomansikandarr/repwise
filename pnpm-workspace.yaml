@@ -1,5 +1,10 @@
-﻿allowBuilds:
+allowBuilds:
   esbuild: true
   sharp: false
   unrs-resolver: false
+  # Stream SDKs: postinstall only sets up husky git hooks for their own repo
+  stream-chat: false
+  stream-chat-react: false
 
+minimumReleaseAgeExclude:
+  - '@stream-io/node-sdk@0.9.10'

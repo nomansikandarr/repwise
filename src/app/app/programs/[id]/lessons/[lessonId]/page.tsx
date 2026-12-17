@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { messageCoach } from "@/actions/conversations";
 import { MarkCompleteButton } from "@/components/mark-complete";
 import { requireUser } from "@/lib/dal";
 import { programState } from "@/lib/member";
@@ -114,9 +115,12 @@ export default async function LessonPage({ params }: Props) {
             <p className="font-medium">{trainer.name}</p>
             <p className="truncate text-sm text-muted-foreground">{trainer.headline}</p>
           </div>
-          <Link href="/app/messages" className="eyebrow inline-flex h-10 items-center gap-2 rounded-sm border px-4 text-[11px] hover:border-brand">
-            <MessageSquare className="size-4" /> Ask coach
-          </Link>
+          <form action={messageCoach}>
+            <input type="hidden" name="slug" value={trainer.slug} />
+            <button type="submit" className="eyebrow inline-flex h-10 cursor-pointer items-center gap-2 rounded-sm border px-4 text-[11px] hover:border-brand">
+              <MessageSquare className="size-4" /> Ask coach
+            </button>
+          </form>
         </div>
 
         <div className="mt-6 flex justify-between gap-3">
